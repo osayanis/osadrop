@@ -1,0 +1,91 @@
+/* Suite Osa : noir profond, une lumière par app, des objets en relief. */
+.osa { --ac: #7cc4ff; --ac2: #a78bfa; --lit: var(--ac); --lit2: var(--ac2); background: #07070b; color: #fff; }
+.osa :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.osa ::selection { background: #fff; color: #000; }
+
+/* La lumière */
+.osa-sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.osa-sky i { position: absolute; border-radius: 50%; will-change: transform; transition: background-color 1.4s; }
+.osa-sky .a { left: 50%; top: -46vh; width: 120vw; height: 92vh; margin-left: -60vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 58%, transparent), color-mix(in srgb, var(--lit) 20%, transparent) 50%, transparent); animation: osa-breathe 9s ease-in-out infinite; }
+.osa-sky .b { left: -22vw; top: 18vh; width: 66vw; height: 66vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit2) 27%, transparent), transparent); animation: osa-drift 22s ease-in-out infinite alternate; }
+.osa-sky .c { right: -24vw; top: 26vh; width: 64vw; height: 64vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 21%, transparent), transparent); animation: osa-drift 27s ease-in-out infinite alternate-reverse; }
+.osa-sky .g, .osa-sky .h { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 48px 48px; background-position: 50% 0; -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 24%, #000, transparent); mask-image: radial-gradient(ellipse 70% 62% at 50% 24%, #000, transparent); }
+.osa-sky .h { background-image: linear-gradient(color-mix(in oklab, var(--ac) 50%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--ac) 50%, transparent) 1px, transparent 1px); -webkit-mask-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, -300px), #000, transparent); mask-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, -300px), #000, transparent); }
+.osa-sky .n { position: absolute; inset: 0; opacity: .03; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@property --lit { syntax: "<color>"; inherits: true; initial-value: #7cc4ff; }
+@property --lit2 { syntax: "<color>"; inherits: true; initial-value: #a78bfa; }
+@property --ac { syntax: "<color>"; inherits: true; initial-value: #7cc4ff; }
+@property --ac2 { syntax: "<color>"; inherits: true; initial-value: #a78bfa; }
+.osa { transition: --lit 1.6s, --lit2 1.6s, --ac 1.6s, --ac2 1.6s; }
+@keyframes osa-breathe { 50% { transform: scale(1.09); opacity: .84; } }
+@keyframes osa-drift { to { transform: translate(9vw, -7vh) scale(1.12); } }
+
+/* L'accueil */
+.osa-hero { position: relative; width: 100%; max-width: 1500px; margin: 0 auto; padding: 0 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.osa-title { font-weight: 800; font-size: clamp(2rem, 10.2vw, 4.3rem); line-height: .97; letter-spacing: -.035em; margin-top: 22px; position: relative; z-index: 3; pointer-events: none; }
+.osa-title span { display: block; color: color-mix(in oklab, var(--ac) 62%, #fff); }
+.osa-lead { margin-top: 18px; max-width: 46ch; font-size: clamp(1.02rem, 1.25vw, 1.15rem); line-height: 1.5; color: rgba(255,255,255,.7); text-wrap: balance; }
+.osa-side { position: absolute; z-index: 2; perspective: 1300px; }
+.osa-tilt { transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1); animation: osa-float 7s ease-in-out infinite; }
+@keyframes osa-float { 50% { translate: 0 -9px; } }
+.osa-side.l .osa-tilt { transform: rotateY(calc(19deg + var(--tx, 0) * 7deg)) rotateX(calc(5deg - var(--ty, 0) * 5deg)); }
+.osa-side.r .osa-tilt { transform: rotateY(calc(-19deg + var(--tx, 0) * 7deg)) rotateX(calc(5deg - var(--ty, 0) * 5deg)); animation-delay: -3.4s; }
+.osa-side:before { content: ""; position: absolute; inset: 2% -8% -12%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 38%, transparent), transparent); opacity: .8; pointer-events: none; }
+.osa-side { top: 52px; }
+.osa-side.l { left: -14px; width: 39vw; max-width: 270px; } .osa-side.r { right: 6px; width: 27vw; max-width: 200px; }
+.osa-greet { margin-top: 62px; }
+.osa-console { position: relative; z-index: 3; width: 100%; max-width: 800px; margin-top: 30px; display: grid; text-align: center; }
+@media (min-width: 1080px) {
+  .osa-hero { padding: 0 32px; }
+  .osa-side { top: clamp(20px, 6.5vh, 70px); }
+  .osa-side.l { left: clamp(14px, 2.6vw, 60px); width: clamp(236px, 23.6vw, 380px); max-width: none; }
+  .osa-side.r { right: clamp(14px, 2.6vw, 60px); width: clamp(236px, 23.6vw, 380px); max-width: none; }
+  .osa-greet { margin-top: clamp(30px, 6vh, 62px); }
+  .osa-title { white-space: nowrap; font-size: clamp(3.3rem, 5.1vw, 5rem); }
+  .osa-console { margin-top: 34px; }
+}
+@media (min-width: 720px) { .osa-console { grid-template-columns: 1fr 1fr; } }
+
+/* Les surfaces : noires, éclairées par le haut */
+.osa-glass { position: relative; border-radius: 30px; background: linear-gradient(rgba(20,20,27,.86), rgba(8,8,12,.9)); box-shadow: 0 36px 90px -40px #000, 0 20px 80px -50px var(--ac); }
+.osa-glass:before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(color-mix(in oklab, var(--ac) 55%, rgba(255,255,255,.3)), rgba(255,255,255,.09) 42%, rgba(255,255,255,.06)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.osa-half { padding: 28px 22px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; transition: background .3s; }
+.osa-half + .osa-half { border-top: 1px solid rgba(255,255,255,.08); }
+@media (min-width: 720px) { .osa-half + .osa-half { border-top: 0; border-left: 1px solid rgba(255,255,255,.08); } }
+
+.osa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 0 20px; border-radius: 99px; font-weight: 600; font-size: 15px; white-space: nowrap; color: rgba(255,255,255,.92); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); transition: background .2s, transform .35s cubic-bezier(.2,.9,.3,1.3), box-shadow .3s; }
+.osa-btn:hover { background: rgba(255,255,255,.15); } .osa-btn:active { transform: scale(.96); }
+.osa-btn.main { min-height: 54px; padding: 0 28px; font-size: 17px; font-weight: 700; color: #0b0b10; background: linear-gradient(#fff, color-mix(in oklab, var(--ac) 26%, #fff)); box-shadow: inset 0 1px 0 #fff, 0 14px 44px -12px color-mix(in oklab, var(--ac) 80%, transparent); }
+.osa-btn.main:hover { transform: translateY(-2px); background: linear-gradient(#fff, color-mix(in oklab, var(--ac) 12%, #fff)); box-shadow: inset 0 1px 0 #fff, 0 20px 54px -10px var(--ac); } .osa-btn.main:active { transform: scale(.97); }
+.osa-btn:disabled { opacity: .42; pointer-events: none; }
+
+/* Les appareils */
+.osa-mac .lid { position: relative; aspect-ratio: 16/10.3; border-radius: 4.6% / 7%; padding: 2.4%; background: linear-gradient(150deg, #53535f, #16161c 30%, #0b0b10); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), 0 40px 70px -30px #000; }
+.osa-mac .base { position: relative; height: 0; padding-bottom: 4%; margin: 0 -6%; border-radius: 4px 4px 16px 16px / 4px 4px 100% 100%; background: linear-gradient(#a9a9b6, #4c4c58 35%, #1d1d24); box-shadow: 0 26px 40px -14px #000; }
+.osa-mac .base:after { content: ""; position: absolute; left: 42%; right: 42%; top: 0; height: 34%; border-radius: 0 0 8px 8px; background: #2b2b33; }
+.osa-scr { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 2.6% / 4%; background: #111; container-type: size; }
+.osa-scr:after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.17), rgba(255,255,255,.03) 32%, transparent 33%); }
+.osa-tel { position: relative; aspect-ratio: 9/18.6; border-radius: 17% / 8.3%; padding: 3.4%; background: linear-gradient(120deg, #8b8b98, #25252d 22%, #0c0c11 70%, #6a6a76); box-shadow: 0 44px 70px -28px #000; }
+.osa-tel .osa-scr { border-radius: 14.5% / 7%; }
+.osa-tel .osa-scr:before { content: ""; position: absolute; z-index: 3; left: 34%; right: 34%; top: 2.1%; height: 4.2%; border-radius: 99px; background: #000; }
+.osa-tab { position: relative; aspect-ratio: 4/3; border-radius: 6.5% / 8.6%; padding: 3%; background: linear-gradient(130deg, #7d7d8a, #1d1d24 24%, #0b0b10 75%, #55555f); box-shadow: 0 44px 70px -28px #000; }
+.osa-tab .osa-scr { border-radius: 4% / 5.4%; }
+.osa-wall { background: radial-gradient(120% 90% at 18% 8%, color-mix(in oklab, var(--ac) 88%, #fff), transparent 58%), radial-gradient(120% 120% at 100% 30%, var(--ac2), transparent 62%), linear-gradient(160deg, color-mix(in oklab, var(--ac) 60%, #10131f), #11101c); }
+.osa-fly { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.osa-fly > * { position: absolute; left: 0; top: 0; }
+
+.osa-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.osa-fade { -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 78%, transparent); }
+@media (prefers-reduced-motion: reduce) { .osa *, .osa *:before, .osa *:after { animation: none !important; } }
+
+/* La platine d'OsaParty */
+.osa-deck { position: relative; aspect-ratio: 1.22; border-radius: 9% / 11%; background: linear-gradient(150deg, #4a4a56, #1b1b22 34%, #0d0d12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 2px 0 rgba(255,255,255,.22), 0 46px 80px -30px #000; container-type: size; }
+.osa-disc { position: absolute; left: 6%; top: 8%; height: 84%; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: grab; box-shadow: 0 0 0 1.4cqw #24242c, 0 0 0 1.7cqw rgba(255,255,255,.14), 0 2cqw 5cqw #000; }
+.osa-disc:active { cursor: grabbing; }
+.osa-disc > i { position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle, #1c1c22 0 .5cqw, #0b0b0f .7cqw 1.1cqw); }
+.osa-disc > b { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.3) 13%, transparent 19% 56%, rgba(255,255,255,.22) 63%, transparent 70%); pointer-events: none; }
+.osa-arm { position: absolute; right: 9%; top: 9%; width: 15%; height: 74%; transform-origin: 62% 12%; transition: transform .7s cubic-bezier(.3,.9,.3,1); pointer-events: none; }
+
+/* Les cartes d'OsaBoard */
+.osa-card { box-shadow: 0 1.2cqw 2.6cqw -.8cqw rgba(0,0,0,.6); transition: scale .25s cubic-bezier(.2,.9,.3,1.3), rotate .25s, box-shadow .25s; }
+.osa-card[data-up="1"] { scale: 1.07; rotate: -2.5deg; box-shadow: 0 4cqw 6cqw -1cqw rgba(0,0,0,.7); }
