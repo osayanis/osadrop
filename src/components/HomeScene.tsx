@@ -30,7 +30,7 @@ export default function HomeScene({ mood, say, holding, children }: { mood: Mood
 
   const send = useCallback(async (i: number) => {
     const el = icons.current[i], L = layer.current;
-    if (!el || !L || !who.current || !drop.current || busy.current.has(i) || busy.current.size > 3) return;
+    if (!el || !L || !who.current || !drop.current || busy.current.has(i) || busy.current.size > 4) return;
     busy.current.add(i); setAway((a) => [...a, i]);
     const make = () => { const n = el.querySelector("span")!.cloneNode(true) as HTMLElement; const w = Math.max(38, Math.min(64, el.getBoundingClientRect().width * 1.15)); n.style.width = `${w}px`; return n; };
     const wide = window.innerWidth >= 1080;
@@ -63,7 +63,7 @@ export default function HomeScene({ mood, say, holding, children }: { mood: Mood
           <div className="absolute inset-x-0 top-0 h-[7%] bg-black/25 flex items-center gap-[2.4%] px-[3%]" aria-hidden="true">{[0, 1, 2].map((i) => <span key={i} className="h-[26%] rounded-full bg-white/70" style={{ width: ["3%", "7%", "6%"][i] }} />)}</div>
           <div className="absolute inset-0 grid grid-cols-3 gap-x-[9%] gap-y-[5%] content-center px-[11%] pt-[7%]">
             {FILES.map((f, i) => (
-              <button key={f.name} ref={(el) => { icons.current[i] = el; }} type="button" aria-label={`Envoyer ${f.name}, démonstration`} onClick={() => { touched.current = Date.now(); send(i); }}
+              <button key={f.name} ref={(el) => { icons.current[i] = el; }} type="button" aria-label={`Envoyer ${f.name}, démonstration`} onPointerDown={() => { touched.current = Date.now(); send(i); }} onClick={(e) => { if (e.detail === 0) { touched.current = Date.now(); send(i); } }}
                 className="relative text-white transition-transform duration-200 hover:scale-110 active:scale-95">
                 <span className="block mx-auto w-[74%] transition-all duration-300" style={{ opacity: away.includes(i) ? 0 : 1, transform: away.includes(i) ? "scale(.4)" : "none" }}><Thumb i={i} /></span>
                 <b className="block mt-[7%] font-semibold leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,.6)]" style={{ fontSize: "max(7px, 4.1cqw)" }}>{f.name}</b>
