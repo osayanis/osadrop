@@ -68,19 +68,11 @@ export function Island({ title, status, accent, live, notice, onClick }: {
   );
 }
 
-// La lumière de l'app, et la grille qui s'éclaire sous le pointeur.
-export function Backdrop() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const move = (e: PointerEvent) => { if (e.pointerType === "touch") return; ref.current?.style.setProperty("--mx", `${e.clientX}px`); ref.current?.style.setProperty("--my", `${e.clientY}px`); };
-    window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
-  }, []);
-  return <div ref={ref} className="osa-sky" aria-hidden="true"><i className="a" /><i className="b" /><i className="c" /><div className="g" /><div className="h" /><div className="n" /></div>;
-}
+// Le fond, uni et teinté à la couleur de l'app.
+export function Backdrop() { return <div className="osa-sky" aria-hidden="true"><div className="n" /></div>; }
 
 // Cadre de page : fond, en-tête (OsaLabs · île · actions), pied de page.
-// Teintes franches de la lumière, derrière les accents clairs du texte.
+// Teintes franches du fond, derrière les accents clairs du texte.
 const LIT: Record<App, [string, string]> = { osadrop: ["#1f86ff", "#7a3cff"], osacast: ["#5a54ff", "#d13bff"], osaparty: ["#ff3f93", "#8a3cff"], osaboard: ["#00b894", "#2f7bff"] };
 
 export function Shell({ app, accent, accent2, lit, island, right, children }: {

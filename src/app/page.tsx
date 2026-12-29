@@ -413,7 +413,7 @@ export default function OsaDrop() {
       )}
 
       {status !== "idle" && <div className="flex-1 w-full max-w-[920px] mx-auto px-4 sm:px-6 pt-16 flex flex-col items-center">
-        <Mascot size={112} mood={mood} say={say} holding={holding} glow={`${ACCENT}66`} />
+        <Mascot size={112} mood={mood} say={say} holding={holding} />
         <AnimatePresence mode="wait">
           {status === "waiting" && (
             <motion.section key="waiting" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="w-full flex flex-col items-center mt-8">

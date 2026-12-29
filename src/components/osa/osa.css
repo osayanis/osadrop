@@ -3,22 +3,14 @@
 .osa :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .osa ::selection { background: #fff; color: #000; }
 
-/* La lumière */
-.osa-sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.osa-sky i { position: absolute; border-radius: 50%; will-change: transform; transition: background-color 1.4s; }
-.osa-sky .a { left: 50%; top: -46vh; width: 120vw; height: 92vh; margin-left: -60vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 58%, transparent), color-mix(in srgb, var(--lit) 20%, transparent) 50%, transparent); animation: osa-breathe 9s ease-in-out infinite; }
-.osa-sky .b { left: -22vw; top: 18vh; width: 66vw; height: 66vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit2) 27%, transparent), transparent); animation: osa-drift 22s ease-in-out infinite alternate; }
-.osa-sky .c { right: -24vw; top: 26vh; width: 64vw; height: 64vw; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 21%, transparent), transparent); animation: osa-drift 27s ease-in-out infinite alternate-reverse; }
-.osa-sky .g, .osa-sky .h { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 48px 48px; background-position: 50% 0; -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 24%, #000, transparent); mask-image: radial-gradient(ellipse 70% 62% at 50% 24%, #000, transparent); }
-.osa-sky .h { background-image: linear-gradient(color-mix(in oklab, var(--ac) 50%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--ac) 50%, transparent) 1px, transparent 1px); -webkit-mask-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, -300px), #000, transparent); mask-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, -300px), #000, transparent); }
+/* Le fond : uni, teinté à la couleur de l'app. Ni halo, ni grille, ni effet sous la souris. */
+.osa-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--lit) 25%, #09090e), color-mix(in srgb, var(--lit) 9%, #08080c)); }
 .osa-sky .n { position: absolute; inset: 0; opacity: .03; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
 @property --lit { syntax: "<color>"; inherits: true; initial-value: #7cc4ff; }
 @property --lit2 { syntax: "<color>"; inherits: true; initial-value: #a78bfa; }
 @property --ac { syntax: "<color>"; inherits: true; initial-value: #7cc4ff; }
 @property --ac2 { syntax: "<color>"; inherits: true; initial-value: #a78bfa; }
 .osa { transition: --lit 1.6s, --lit2 1.6s, --ac 1.6s, --ac2 1.6s; }
-@keyframes osa-breathe { 50% { transform: scale(1.09); opacity: .84; } }
-@keyframes osa-drift { to { transform: translate(9vw, -7vh) scale(1.12); } }
 
 /* L'accueil */
 .osa-hero { position: relative; width: 100%; max-width: 1500px; margin: 0 auto; padding: 0 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -30,7 +22,6 @@
 @keyframes osa-float { 50% { translate: 0 -9px; } }
 .osa-side.l .osa-tilt { transform: rotateY(calc(19deg + var(--tx, 0) * 5deg)) rotateX(calc(5deg - var(--ty, 0) * 5deg)); }
 .osa-side.r .osa-tilt { transform: rotateY(calc(-19deg + var(--tx, 0) * 5deg)) rotateX(calc(5deg - var(--ty, 0) * 5deg)); animation-delay: -3.4s; }
-.osa-side:before { content: ""; position: absolute; inset: 2% -8% -12%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 38%, transparent), transparent); opacity: .8; pointer-events: none; }
 .osa-side { top: 52px; }
 .osa-side.l { left: -14px; width: 39vw; max-width: 270px; } .osa-side.r { right: 6px; width: 27vw; max-width: 200px; }
 .osa-greet { margin-top: 62px; }
