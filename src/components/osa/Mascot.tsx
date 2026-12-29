@@ -29,6 +29,9 @@ const INK = "#1b1d24";
 const POKES = ["Hé ! 😆", "Ça chatouille !", "Oui oui, je suis là", "Encore ?", "Hihi", "Je travaille, moi !", "👋"];
 type Trick = null | "look" | "hop" | "tilt" | "wave" | "poke" | "spin";
 
+// La bulle ne montre que du texte.
+const EMOJI = new RegExp("\\s*[\\p{Extended_Pictographic}\\uFE0F]+", "gu");
+
 export default function Mascot({
   size = 64, mood = "idle", wave = false, glow, say = null, bubble = "right",
   lookAt = null, holding = null, interactive = true, tricks = true,
@@ -159,7 +162,7 @@ export default function Mascot({
     : waving ? [-160, -118, -160] : m === "think" ? [-140, -146, -140] : m === "sad" ? [-6, -6] : holding ? [-58, -58] : [-20, -26, -20];
   const armDur = waving ? 0.5 : m === "cheer" || m === "excited" ? 0.45 : m === "dance" ? 0.7 : 3;
 
-  const text = pokeLine || say;
+  const text = (pokeLine || say)?.replace(EMOJI, "") || null;
   const ox = 60, eyeL = 43, eyeR = 77, eyeYc = 62;
 
   return (
@@ -169,7 +172,6 @@ export default function Mascot({
       style={{ width: size, height: size }}
       onClick={poke}
     >
-      {glow && <div className="absolute inset-[-35%] rounded-full blur-2xl opacity-70 pointer-events-none" style={{ background: `radial-gradient(circle, ${glow}, transparent 65%)` }} />}
 
       <svg viewBox="-2 -8 124 124" className="absolute inset-0 w-full h-full overflow-visible" aria-hidden>
         <defs>

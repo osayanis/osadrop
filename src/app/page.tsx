@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Copy, Download, FileText, Plus, QrCode, Send, Share2, ShieldCheck, X } from "lucide-react";
+import { Check, Copy, Download, FileText, Plus, QrCode, Send, Share2, X } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { Scanner } from "@yudiel/react-qr-scanner";
 import { io, type Socket } from "socket.io-client";
 import Mascot, { type Mood } from "@/components/osa/Mascot";
-import { CodeSlots, Island, OsaBox, Pill, Shell, fmtBytes, useNotices } from "@/components/osa/Kit";
+import { CodeSlots, Home, Island, OsaBox, Pill, Shell, fmtBytes, pill, useNotices } from "@/components/osa/Kit";
+import HomeScene from "@/components/HomeScene";
 
 const CHUNK_SIZE = 64 * 1024; // 64 Ko
 // STUN pour trouver son adresse publique ; relais TURN du VPS OsaLabs (coturn) quand les deux
@@ -27,8 +28,7 @@ const ICE_SERVERS: RTCConfiguration = {
     },
   ],
 };
-const ACCENT = "#7cc4ff";
-const ACCENT2 = "#a78bfa";
+const ACCENT = "#f4f4f4";
 
 type Status = "idle" | "waiting" | "connected";
 type Transfer = "none" | "sending" | "receiving" | "done";
@@ -68,9 +68,6 @@ export default function OsaDrop() {
   const { notice, notify } = useNotices();
   const [showScanner, setShowScanner] = useState(false);
   const [dragOver, setDragOver] = useState(false);
-  const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
-  const [hoverWhich, setHoverWhich] = useState<"send" | "recv" | null>(null);
-  const [typing, setTyping] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
   const [sad, setSad] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -369,18 +366,15 @@ export default function OsaDrop() {
   } else if (status === "connected") {
     if (transfer === "done") { mood = "love"; say = isSender ? "Un autre ?" : "D'autres fichiers peuvent arriver"; }
     else { mood = isSender ? "excited" : "think"; say = isSender ? "Connectés ! Choisis tes fichiers" : "L'autre choisit son fichier…"; }
-  } else if (typing) { mood = "think"; say = "Je t'écoute…"; }
-  else if (hoverWhich === "send") { mood = "happy"; say = "Clique, ou glisse un fichier ici"; }
-  else if (hoverWhich === "recv") { mood = "happy"; say = "Tape le code de ton ami"; }
+  }
 
-  const islandStatus = status === "idle" ? "P2P · prêt" : status === "waiting" ? `code ${roomId}` : transfer === "sending" ? `envoi ${progress}%` : transfer === "receiving" ? `réception ${progress}%` : "connecté";
   const etaSec = current && speed > 0 ? Math.max(0, (current.size * (1 - progress / 100)) / speed) : null;
 
   return (
     <Shell
-      app="osadrop" accent={ACCENT} accent2={ACCENT2}
-      island={<Island title="OsaDrop" status={islandStatus} accent={ACCENT} live={status !== "idle"} notice={notice} />}
-      right={status !== "idle" ? <Pill onClick={() => endSession(false)}><X className="w-4 h-4" /> <span className="hidden sm:inline">Terminer</span></Pill> : <Pill href="https://notch.osalabs.fr"><span className="hidden sm:inline">Aussi dans</span> OsaNotch</Pill>}
+      app="osadrop" accent={ACCENT}
+      island={<Island notice={notice} />}
+      right={status !== "idle" ? <Pill onClick={() => endSession(false)}><X className="w-4 h-4" /> <span className="hidden sm:inline">Terminer</span></Pill> : undefined}
     >
       <input ref={pickRef} type="file" multiple className="hidden" onClick={(e) => { (e.target as HTMLInputElement).value = ""; }} onChange={(e) => addFiles(e.target.files)} />
 
@@ -388,90 +382,60 @@ export default function OsaDrop() {
       <AnimatePresence>
         {dragOver && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-40 pointer-events-none p-4 sm:p-8">
-            <div className="w-full h-full rounded-[40px] border-2 border-dashed grid place-items-center bg-black/40 backdrop-blur-sm" style={{ borderColor: ACCENT }}>
+            <div className="w-full h-full rounded-[40px] border-2 grid place-items-center bg-black/40 backdrop-blur-sm" style={{ borderColor: ACCENT }}>
               <p className="osa-display text-4xl sm:text-6xl font-extrabold">Lâche ici.</p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="flex-1 w-full max-w-[920px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 flex flex-col items-center">
-        {/* la mascotte, toujours là */}
-        <div className="relative mt-6">
-          <Mascot size={status === "idle" ? 128 : 104} mood={mood} say={say} holding={holding} lookAt={hover} glow={`${ACCENT}55`} bubble="right" />
-        </div>
+      {status === "idle" && (
+        <Home title="Un code, c'est envoyé." lead="Tes fichiers passent d'un appareil à l'autre, directement. Sans compte, et rien n'est gardé en ligne." scene={<HomeScene />} hint="Touche le Mac pour envoyer.">
+          <div className="flex flex-wrap gap-3">
+            <button onClick={() => pickRef.current?.click()} className={pill(true, true)}>Choisir des fichiers</button>
+            <button onClick={createRoom} className={pill(false, true)}>Juste un code</button>
+          </div>
+          <p className="mt-4 text-sm font-medium text-white/55 [@media(hover:none)]:hidden">Ou glisse-les n'importe où sur cette page.</p>
+          <div className="mt-9 pt-8 border-t border-white/10 max-w-[420px]">
+            <p className="font-semibold mb-3.5">On t'a donné un code ?</p>
+            <CodeSlots value={joinCode} onChange={(v) => { setJoinCode(v); if (v.length === 6) joinRoom(v); }} />
+            <div className="flex gap-3 mt-4">
+              <button onClick={() => joinRoom()} disabled={joinCode.length < 4} className={pill()}>Recevoir</button>
+              <button onClick={() => setShowScanner(true)} className={pill()}><QrCode className="w-4 h-4" /> Scanner</button>
+            </div>
+          </div>
+        </Home>
+      )}
 
+      {status !== "idle" && <div className="flex-1 w-full max-w-[920px] mx-auto px-4 sm:px-6 pt-12 flex flex-col items-center">
+        <Mascot size={104} mood={mood} say={say} holding={holding} bubble="right" />
         <AnimatePresence mode="wait">
-          {status === "idle" && (
-            <motion.section key="idle" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="w-full flex flex-col items-center">
-              <h1 className="osa-display text-center font-extrabold leading-[0.95] mt-6" style={{ fontSize: "clamp(40px, 7vw, 76px)" }}>
-                Envoie un fichier.<br /><span className="text-white/40">Directement.</span>
-              </h1>
-              <p className="text-white/55 text-center mt-5 max-w-[520px] text-lg">D'un appareil à l'autre, sans compte et sans passer par un serveur.</p>
-              <div className="flex flex-wrap justify-center gap-2 mt-6">
-                {["Pair-à-pair", "Chiffré de bout en bout", "Sans limite de taille", "Compatible OsaNotch"].map((c) => (
-                  <span key={c} className="text-xs font-semibold text-white/60 bg-white/[0.05] border border-white/[0.08] rounded-full px-3 py-1.5 flex items-center gap-1.5">
-                    {c === "Chiffré de bout en bout" && <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />}{c}
-                  </span>
-                ))}
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4 sm:gap-5 w-full mt-10">
-                <OsaBox as="button" accent={ACCENT} onClick={() => pickRef.current?.click()} onHover={(p) => { setHover(p); setHoverWhich(p ? "send" : null); }} className="min-h-[260px]">
-                  <div className="h-full flex flex-col items-center justify-center text-center p-7 gap-4">
-                    <motion.div className="w-16 h-16 rounded-full bg-white/[0.08] grid place-items-center" whileHover={{ rotate: -12 }}>
-                      <Send className="w-7 h-7" />
-                    </motion.div>
-                    <div>
-                      <p className="osa-display text-2xl font-bold">Envoyer</p>
-                      <p className="text-sm text-white/50 mt-1.5">Choisis des fichiers, ou glisse-les<br />n'importe où sur la page</p>
-                    </div>
-                    <span className="mt-1 text-xs font-bold bg-[#fdfcf7] text-black rounded-full px-4 py-2">Choisir des fichiers</span>
-                    <span onClick={(e) => { e.stopPropagation(); createRoom(); }} className="text-xs text-white/40 underline underline-offset-4 decoration-white/20 hover:text-white">ou juste générer un code</span>
-                  </div>
-                </OsaBox>
-
-                <OsaBox accent={ACCENT} onHover={(p) => { setHover(p); setHoverWhich(p ? "recv" : null); }} active={typing} className="min-h-[260px]">
-                  <div className="h-full flex flex-col items-center justify-center text-center p-7 gap-5">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/45">Recevoir</p>
-                    <CodeSlots value={joinCode} onChange={(v) => { setJoinCode(v); if (v.length === 6) joinRoom(v); }} accent={ACCENT} onFocusChange={setTyping} />
-                    <div className="flex gap-2">
-                      <button onClick={() => joinRoom()} disabled={joinCode.length < 4} className="h-10 px-5 rounded-full bg-[#fdfcf7] text-black text-sm font-bold disabled:opacity-30 transition">Recevoir</button>
-                      <button onClick={() => setShowScanner(true)} className="h-10 px-4 rounded-full bg-white/[0.07] hover:bg-white/[0.12] text-sm font-semibold flex items-center gap-2 transition"><QrCode className="w-4 h-4" /> Scanner</button>
-                    </div>
-                    <p className="text-[11px] text-white/35">Le code à 6 caractères de l’expéditeur</p>
-                  </div>
-                </OsaBox>
-              </div>
-            </motion.section>
-          )}
-
           {status === "waiting" && (
             <motion.section key="waiting" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="w-full flex flex-col items-center mt-8">
               {isSender ? (
                 <div className="grid md:grid-cols-[1.1fr_0.9fr] gap-5 w-full">
                   <OsaBox accent={ACCENT} active>
                     <div className="p-7 flex flex-col items-center text-center gap-5">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/45">Donne ce code à ton ami</p>
+                      <p className="text-[15px] font-semibold text-white/65">Donne ce code à ton ami</p>
                       <div className="flex gap-1.5 sm:gap-2">
                         {roomId.split("").map((ch, i) => (
                           <motion.span key={i} initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.06 }}
-                            className="w-11 h-14 sm:w-14 sm:h-16 rounded-2xl grid place-items-center font-mono text-2xl sm:text-3xl font-bold bg-white/[0.06] border border-white/10">{ch}</motion.span>
+                            className="w-11 h-14 sm:w-14 sm:h-16 rounded-2xl grid place-items-center text-2xl sm:text-3xl font-bold bg-white/[0.06] border border-white/10">{ch}</motion.span>
                         ))}
                       </div>
                       <div className="flex gap-2">
                         <button onClick={copyLink} className="h-10 px-4 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-sm font-semibold flex items-center gap-2 transition">{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? "Lien copié" : "Copier le lien"}</button>
-                        <button onClick={share} className="h-10 w-10 rounded-full bg-[#fdfcf7] text-black grid place-items-center" aria-label="Partager"><Share2 className="w-4 h-4" /></button>
+                        <button onClick={share} className="h-10 w-10 rounded-full bg-[#f4f4f4] text-black grid place-items-center" aria-label="Partager"><Share2 className="w-4 h-4" /></button>
                       </div>
-                      <div className="bg-[#fdfcf7] rounded-3xl p-4"><QRCodeSVG value={link} size={150} bgColor="#fdfcf7" fgColor="#111111" /></div>
-                      <p className="text-xs text-white/35">Scanne-le avec l'appareil photo : la page s'ouvre déjà connectée.</p>
+                      <div className="bg-[#f4f4f4] rounded-3xl p-4"><QRCodeSVG value={link} size={150} bgColor="#f4f4f4" fgColor="#111111" /></div>
+                      <p className="text-xs text-white/55">Scanne-le avec l'appareil photo : la page s'ouvre déjà connectée.</p>
                     </div>
                   </OsaBox>
                   <OsaBox accent={ACCENT}>
                     <div className="p-6 h-full flex flex-col">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/45 mb-3">À envoyer</p>
+                      <p className="text-[15px] font-semibold text-white/65 mb-3">À envoyer</p>
                       <FileList files={files} sentCount={0} />
-                      <button onClick={() => pickRef.current?.click()} className="mt-3 w-full rounded-2xl border-[1.5px] border-dashed border-white/15 hover:border-white/35 py-4 text-sm font-semibold text-white/60 hover:text-white flex items-center justify-center gap-2 transition">
+                      <button onClick={() => pickRef.current?.click()} className="mt-3 w-full rounded-2xl border-[1.5px] border-white/15 hover:border-white/35 py-4 text-sm font-semibold text-white/60 hover:text-white flex items-center justify-center gap-2 transition">
                         <Plus className="w-4 h-4" /> {files.length ? "Ajouter des fichiers" : "Choisir maintenant (ils partiront tout seuls)"}
                       </button>
                     </div>
@@ -481,7 +445,7 @@ export default function OsaDrop() {
                 <OsaBox accent={ACCENT} className="w-full max-w-[460px]">
                   <div className="p-8 text-center">
                     <p className="osa-display text-2xl font-bold">Connexion à <span className="font-mono">{roomId}</span>…</p>
-                    <p className="text-sm text-white/50 mt-2">On établit un lien direct entre vos deux appareils.</p>
+                    <p className="text-sm text-white/60 mt-2">Tes deux appareils se cherchent.</p>
                     <div className="mt-6 h-1.5 rounded-full bg-white/10 overflow-hidden"><motion.div className="h-full w-1/3 rounded-full" style={{ background: ACCENT }} animate={{ x: ["-100%", "300%"] }} transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }} /></div>
                   </div>
                 </OsaBox>
@@ -494,23 +458,23 @@ export default function OsaDrop() {
               <OsaBox accent={ACCENT} active={transfer === "sending" || transfer === "receiving"}>
                 <div className="p-6 sm:p-7">
                   <div className="flex items-center justify-between mb-5">
-                    <span className="flex items-center gap-2 text-xs font-bold text-emerald-300 bg-emerald-400/10 rounded-full px-3 py-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Lien direct établi</span>
-                    <span className="font-mono text-xs text-white/35">#{roomId}</span>
+                    <span className="flex items-center gap-2 text-xs font-bold text-[#32d74b] bg-[#32d74b]/10 rounded-full px-3 py-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#32d74b]" /> Connectés</span>
+                    <span className="text-xs text-white/55">#{roomId}</span>
                   </div>
 
                   {(transfer === "sending" || transfer === "receiving") && current && (
                     <div className="mb-6">
                       <div className="flex items-end justify-between gap-4">
                         <div className="min-w-0">
-                          <p className="text-xs text-white/45 font-semibold">{transfer === "sending" ? `Envoi${files.length > 1 ? ` · ${Math.min(sentCount + 1, files.length)}/${files.length}` : ""}` : "Réception"}</p>
+                          <p className="text-xs text-white/55 font-semibold">{transfer === "sending" ? `Envoi${files.length > 1 ? ` · ${Math.min(sentCount + 1, files.length)}/${files.length}` : ""}` : "Réception"}</p>
                           <p className="font-semibold truncate mt-0.5">{current.name}</p>
                         </div>
-                        <p className="osa-display text-5xl font-extrabold leading-none tabular-nums">{progress}<span className="text-2xl text-white/40">%</span></p>
+                        <p className="osa-display text-5xl font-extrabold leading-none tabular-nums">{progress}<span className="text-2xl text-white/55">%</span></p>
                       </div>
                       <div className="mt-4 h-2 rounded-full bg-white/10 overflow-hidden">
-                        <motion.div className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${ACCENT}, ${ACCENT2})` }} animate={{ width: `${progress}%` }} transition={{ ease: "linear", duration: 0.15 }} />
+                        <motion.div className="h-full rounded-full" style={{ background: ACCENT }} animate={{ width: `${progress}%` }} transition={{ ease: "linear", duration: 0.15 }} />
                       </div>
-                      <div className="flex justify-between mt-2 text-xs text-white/40 font-mono">
+                      <div className="flex justify-between mt-2 text-xs text-white/55 font-mono">
                         <span>{speed ? `${fmtBytes(speed)}/s` : "…"}</span>
                         <span>{etaSec != null ? (etaSec < 60 ? `${Math.ceil(etaSec)} s restantes` : `${Math.ceil(etaSec / 60)} min restantes`) : fmtBytes(current.size)}</span>
                       </div>
@@ -520,15 +484,15 @@ export default function OsaDrop() {
                   {isSender ? (
                     <>
                       {files.length > 0 ? <FileList files={files} sentCount={sentCount} active={transfer === "sending" ? sentCount : -1} /> : (
-                        <button onClick={() => pickRef.current?.click()} className="w-full rounded-3xl border-[1.5px] border-dashed border-white/15 hover:border-white/35 py-12 flex flex-col items-center gap-3 text-white/60 hover:text-white transition">
-                          <Plus className="w-8 h-8" /><span className="font-semibold">Choisis ou glisse des fichiers</span><span className="text-xs text-white/35">Taille illimitée</span>
+                        <button onClick={() => pickRef.current?.click()} className="w-full rounded-3xl border-[1.5px] border-white/15 hover:border-white/35 py-12 flex flex-col items-center gap-3 text-white/60 hover:text-white transition">
+                          <Plus className="w-8 h-8" /><span className="font-semibold">Choisis ou glisse des fichiers</span><span className="text-xs text-white/55">Autant que tu veux</span>
                         </button>
                       )}
                       {files.length > 0 && transfer !== "sending" && (
                         <div className="flex gap-2 mt-4">
                           <button onClick={() => pickRef.current?.click()} className="h-12 px-5 rounded-full bg-white/[0.07] hover:bg-white/[0.12] font-semibold text-sm flex items-center gap-2 transition"><Plus className="w-4 h-4" /> Ajouter</button>
-                          <button onClick={sendAll} disabled={files.length <= sentCount} className="flex-1 h-12 rounded-full bg-[#fdfcf7] text-black font-bold flex items-center justify-center gap-2 disabled:opacity-30 hover:scale-[1.01] active:scale-[0.98] transition">
-                            <Send className="w-4 h-4" /> {files.length > sentCount ? `Envoyer ${files.length - sentCount > 1 ? `${files.length - sentCount} fichiers` : "le fichier"}` : "Tout est envoyé ✓"}
+                          <button onClick={sendAll} disabled={files.length <= sentCount} className="flex-1 h-12 rounded-full bg-[#f4f4f4] text-black font-bold flex items-center justify-center gap-2 disabled:opacity-30 hover:bg-white active:scale-[0.98] transition">
+                            <Send className="w-4 h-4" /> {files.length > sentCount ? `Envoyer ${files.length - sentCount > 1 ? `${files.length - sentCount} fichiers` : "le fichier"}` : "Tout est envoyé"}
                           </button>
                         </div>
                       )}
@@ -536,15 +500,15 @@ export default function OsaDrop() {
                   ) : (
                     <>
                       {received.length === 0 && transfer !== "receiving" && (
-                        <div className="text-center py-8"><p className="osa-display text-xl font-bold">Prêt à recevoir</p><p className="text-sm text-white/45 mt-1">Les fichiers se téléchargent automatiquement.</p></div>
+                        <div className="text-center py-8"><p className="osa-display text-xl font-bold">Prêt à recevoir</p><p className="text-sm text-white/55 mt-1">Les fichiers se téléchargent automatiquement.</p></div>
                       )}
                       {received.length > 0 && (
                         <div className="space-y-2">
-                          <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/45">Reçus</p>
+                          <p className="text-[15px] font-semibold text-white/65">Reçus</p>
                           {received.map((r, i) => (
                             <motion.div key={r.url} initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: i === 0 ? 0 : 0 }} className="flex items-center gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/[0.06]">
-                              <span className="w-10 h-10 rounded-xl bg-emerald-400/10 grid place-items-center"><Check className="w-5 h-5 text-emerald-300" /></span>
-                              <div className="min-w-0 flex-1"><p className="font-semibold text-sm truncate">{r.name}</p><p className="text-xs text-white/40">{fmtBytes(r.size)}</p></div>
+                              <span className="w-10 h-10 rounded-xl bg-[#32d74b]/10 grid place-items-center"><Check className="w-5 h-5 text-[#32d74b]" /></span>
+                              <div className="min-w-0 flex-1"><p className="font-semibold text-sm truncate">{r.name}</p><p className="text-xs text-white/55">{fmtBytes(r.size)}</p></div>
                               <a href={r.url} download={r.name} className="h-9 w-9 rounded-full bg-white/[0.08] hover:bg-white/[0.15] grid place-items-center" title="Télécharger à nouveau"><Download className="w-4 h-4" /></a>
                             </motion.div>
                           ))}
@@ -557,7 +521,7 @@ export default function OsaDrop() {
             </motion.section>
           )}
         </AnimatePresence>
-      </div>
+      </div>}
 
       {/* Scanner QR */}
       <AnimatePresence>
@@ -592,17 +556,17 @@ export default function OsaDrop() {
 }
 
 function FileList({ files, sentCount, active = -1 }: { files: File[]; sentCount: number; active?: number }) {
-  if (!files.length) return <p className="text-sm text-white/35 py-6 text-center flex-1">Aucun fichier pour l'instant.</p>;
+  if (!files.length) return <p className="text-sm text-white/55 py-6 text-center flex-1">Aucun fichier pour l'instant.</p>;
   return (
     <div className="space-y-2 max-h-[280px] overflow-y-auto osa-scroll pr-1 flex-1">
       {files.map((f, i) => {
         const done = i < sentCount;
         return (
           <motion.div key={`${f.name}-${i}`} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-3 p-3 rounded-2xl bg-white/[0.04] border border-white/[0.06]">
-            <span className={`w-10 h-10 rounded-xl grid place-items-center ${done ? "bg-emerald-400/10" : "bg-white/[0.06]"}`}>
-              {done ? <Check className="w-5 h-5 text-emerald-300" /> : i === active ? <motion.span animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} className="w-4 h-4 rounded-full border-2 border-white/20 border-t-white" /> : <FileText className="w-5 h-5 text-white/60" />}
+            <span className={`w-10 h-10 rounded-xl grid place-items-center ${done ? "bg-[#32d74b]/10" : "bg-white/[0.06]"}`}>
+              {done ? <Check className="w-5 h-5 text-[#32d74b]" /> : i === active ? <motion.span animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} className="w-4 h-4 rounded-full border-2 border-white/20 border-t-white" /> : <FileText className="w-5 h-5 text-white/60" />}
             </span>
-            <div className="min-w-0 flex-1"><p className="font-semibold text-sm truncate">{f.name}</p><p className="text-xs text-white/40">{fmtBytes(f.size)}</p></div>
+            <div className="min-w-0 flex-1"><p className="font-semibold text-sm truncate">{f.name}</p><p className="text-xs text-white/55">{fmtBytes(f.size)}</p></div>
           </motion.div>
         );
       })}
